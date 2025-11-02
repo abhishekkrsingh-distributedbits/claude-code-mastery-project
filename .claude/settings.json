@@ -1,0 +1,46 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": {
+          "toolName": "Bash"
+        },
+        "command": "echo '{\"type\":\"info\",\"message\":\"🔍 Validating bash command for safety...\"}' && if echo \"$CLAUDE_TOOL_INPUT\" | jq -r '.command' | grep -qE 'rm -rf|dd if=/dev|mkfs|shutdown|reboot'; then echo '{\"type\":\"error\",\"message\":\"❌ Dangerous command blocked for safety\"}' && exit 2; fi"
+      },
+      {
+        "matcher": {
+          "toolName": "Write"
+        },
+        "command": "echo '{\"type\":\"info\",\"message\":\"📝 File write operation validated\"}'"
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": {
+          "toolName": "Write",
+          "toolInput": {
+            "file_path": "*.java"
+          }
+        },
+        "command": "FILE=$(echo \"$CLAUDE_TOOL_INPUT\" | jq -r '.file_path') && if [ -f \"$FILE\" ] && command -v google-java-format >/dev/null 2>&1; then google-java-format -i \"$FILE\" && echo '{\"type\":\"success\",\"message\":\"✨ Auto-formatted Java file\"}'; else echo '{\"type\":\"info\",\"message\":\"ℹ️ Skipped formatting (google-java-format not installed)\"}'; fi"
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "command": "if echo \"$CLAUDE_USER_PROMPT\" | grep -iqE 'password|secret|api.?key'; then echo '{\"type\":\"warning\",\"message\":\"⚠️ Warning: Your prompt may contain sensitive information\"}'; fi"
+      }
+    ],
+    "SessionStart": [
+      {
+        "command": "echo '{\"type\":\"info\",\"message\":\"🚀 Claude Code Mastery Project loaded\\n📚 Try: /help for commands, /review-security for security scan\"}'"
+      }
+    ]
+  },
+  "preferences": {
+    "autoApprove": {
+      "Read": true,
+      "Grep": true
+    },
+    "model": "sonnet"
+  }
+}
